@@ -94,10 +94,10 @@ API키는 이곳에서 발급받을 수 있습니다.
 <a id="화면-구성"></a>
 ## 화면 구성
 
-| **대시 보드** | **MAP** |
+| **대시 보드** | **MAP(기본)** |
 |---------------|----------------|
-| <img width="1470" src="https://github.com/user-attachments/assets/28b4dce6-b08a-4a9e-bc50-5c20065b80fc" /> | <img width="1470" src="https://github.com/user-attachments/assets/ef92fac5-eb6a-4f9d-87a6-0f4b33a27628" /> |
+| <img width="1470" src="https://github.com/user-attachments/assets/28b4dce6-b08a-4a9e-bc50-5c20065b80fc" /> | <img width="1470" src="https://github.com/user-attachments/assets/ccdac45c-48d6-4083-8620-1fe79838d403" /> |
 
-| **3D Motion** |
-|-----------------|
-| <img width="1470" src="https://github.com/user-attachments/assets/0d0e9d8f-5c4f-482b-a2fa-32cb3ed56404" /> | 
+| **MAP(위성)** | **3D Motion** |
+|-----------------|-----------------|
+| <img width="1470" src="https://github.com/user-attachments/assets/49167075-3c35-454c-945a-a3e6ce90a00a" /> | <img width="1470" src="https://github.com/user-attachments/assets/0d0e9d8f-5c4f-482b-a2fa-32cb3ed56404" /> |
