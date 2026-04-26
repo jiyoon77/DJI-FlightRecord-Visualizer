@@ -52,6 +52,10 @@ const state = {
   mapMode: "fallback",
   leafletAttempted: false,
   map: null,
+  streetLayer: null,
+  satelliteLayer: null,
+  mapLayerMode: "street",
+  mapLayerButton: null,
   fullPathLayer: null,
   flownPathLayer: null,
   markerLayer: null,
@@ -88,6 +92,8 @@ const state = {
   },
 };
 
+const STREET_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+const STREET_TILE_ATTRIBUTION = "&copy; OpenStreetMap contributors";
 const SATELLITE_TILE_URL = "https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const SATELLITE_TILE_ATTRIBUTION = "Tiles &copy; Esri";
 const THREE_VERSION = "0.161.0";
@@ -139,7 +145,7 @@ function setMessage(message = "", tone = "info") {
 
 function getViewerTitle(tabName) {
   if (tabName === "dashboard") return "FLIGHT DASHBOARD";
-  if (tabName === "map") return "SATELLITE MAP";
+  if (tabName === "map") return "MAP";
   return "3D MOTION";
 }
 
@@ -857,6 +863,52 @@ function ensureLeaflet() {
   });
 }
 
+function updateMapLayerButton() {
+  if (!state.mapLayerButton) return;
+
+  const showingSatellite = state.mapLayerMode === "satellite";
+  state.mapLayerButton.textContent = showingSatellite ? "Map" : "Satellite";
+  state.mapLayerButton.title = showingSatellite ? "Switch to map" : "Switch to satellite map";
+  state.mapLayerButton.setAttribute("aria-pressed", String(showingSatellite));
+}
+
+function setMapLayerMode(mode) {
+  if (!state.map || !state.streetLayer || !state.satelliteLayer) return;
+
+  const nextMode = mode === "satellite" ? "satellite" : "street";
+  const nextLayer = nextMode === "satellite" ? state.satelliteLayer : state.streetLayer;
+  const previousLayer = nextMode === "satellite" ? state.streetLayer : state.satelliteLayer;
+
+  if (state.map.hasLayer(previousLayer)) state.map.removeLayer(previousLayer);
+  if (!state.map.hasLayer(nextLayer)) nextLayer.addTo(state.map);
+
+  state.mapLayerMode = nextMode;
+  updateMapLayerButton();
+}
+
+function addMapLayerToggleControl() {
+  if (!state.map || state.mapLayerButton) return;
+
+  const LayerToggleControl = window.L.Control.extend({
+    options: { position: "topright" },
+    onAdd() {
+      const container = window.L.DomUtil.create("div", "leaflet-control map-layer-toggle-control");
+      const button = window.L.DomUtil.create("button", "map-layer-toggle", container);
+      button.type = "button";
+      button.addEventListener("click", () => {
+        setMapLayerMode(state.mapLayerMode === "satellite" ? "street" : "satellite");
+      });
+      window.L.DomEvent.disableClickPropagation(container);
+      window.L.DomEvent.disableScrollPropagation(container);
+      state.mapLayerButton = button;
+      updateMapLayerButton();
+      return container;
+    },
+  });
+
+  state.map.addControl(new LayerToggleControl());
+}
+
 async function syncLeafletMap() {
   if (!state.points.length) return;
 
@@ -875,10 +927,18 @@ async function syncLeafletMap() {
       attributionControl: true,
     });
 
-    window.L.tileLayer(SATELLITE_TILE_URL, {
+    state.streetLayer = window.L.tileLayer(STREET_TILE_URL, {
+      maxZoom: 19,
+      attribution: STREET_TILE_ATTRIBUTION,
+    });
+
+    state.satelliteLayer = window.L.tileLayer(SATELLITE_TILE_URL, {
       maxZoom: 19,
       attribution: SATELLITE_TILE_ATTRIBUTION,
-    }).addTo(state.map);
+    });
+
+    setMapLayerMode("street");
+    addMapLayerToggleControl();
 
     state.fullPathLayer = window.L.polyline([], {
       color: "#3fbcb3",

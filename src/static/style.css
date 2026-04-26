@@ -521,6 +521,31 @@ button:disabled {
   overflow: hidden;
 }
 
+.map-layer-toggle-control {
+  margin-top: 12px;
+  margin-right: 12px;
+}
+
+.map-layer-toggle {
+  min-width: 82px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(20, 37, 53, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #12202d;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(20, 37, 53, 0.16);
+  cursor: pointer;
+}
+
+.map-layer-toggle:hover,
+.map-layer-toggle:focus-visible {
+  background: #ffffff;
+  border-color: rgba(20, 37, 53, 0.28);
+}
+
 .viewer-controls {
   display: flex;
   flex-direction: column;
